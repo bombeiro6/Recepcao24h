@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>Demo – Clínica Sorriso Carajás</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background: #d1d7db; height: 100vh; display: flex; justify-content: center; }
+  .app { width: 100%; max-width: 480px; height: 100vh; display: flex; flex-direction: column; background: #efeae2; }
+  .top { background: #008069; color: #fff; padding: 10px 14px; display: flex; align-items: center; gap: 10px; }
+  .avatar { width: 40px; height: 40px; border-radius: 50%; background: #fff; color: #008069; display: flex; align-items: center; justify-content: center; font-size: 22px; }
+  .top .name { font-weight: 600; font-size: 16px; }
+  .top .status { font-size: 12px; opacity: .85; }
+  .badge { margin-left: auto; font-size: 11px; background: rgba(255,255,255,.2); padding: 3px 8px; border-radius: 10px; }
+  .chat { flex: 1; overflow-y: auto; padding: 12px 10px; display: flex; flex-direction: column; gap: 6px; }
+  .day { align-self: center; background: #fff; color: #54656f; font-size: 12px; padding: 4px 10px; border-radius: 8px; margin: 4px 0 8px; box-shadow: 0 1px .5px rgba(0,0,0,.13); }
+  .msg { max-width: 82%; padding: 7px 9px 18px; border-radius: 8px; font-size: 14.5px; line-height: 1.35; position: relative; box-shadow: 0 1px .5px rgba(0,0,0,.13); white-space: pre-wrap; word-wrap: break-word; }
+  .bot { align-self: flex-start; background: #fff; border-top-left-radius: 0; }
+  .me { align-self: flex-end; background: #d9fdd3; border-top-right-radius: 0; }
+  .time { position: absolute; right: 8px; bottom: 3px; font-size: 11px; color: #667781; }
+  .me .time::after { content: " ✓✓"; color: #53bdeb; }
+  .typing { align-self: flex-start; background: #fff; padding: 10px 14px; border-radius: 8px; font-size: 13px; color: #667781; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; padding: 6px 10px; background: #efeae2; }
+  .chip { border: 1px solid #008069; color: #008069; background: #fff; padding: 7px 12px; border-radius: 18px; font-size: 13.5px; cursor: pointer; }
+  .chip:active { background: #e7f5f2; }
+  .bar { display: flex; gap: 8px; padding: 8px; background: #f0f2f5; }
+  .bar input { flex: 1; border: none; border-radius: 20px; padding: 10px 14px; font-size: 15px; outline: none; }
+  .bar button { width: 44px; height: 44px; border-radius: 50%; border: none; background: #008069; color: #fff; font-size: 18px; cursor: pointer; }
+  .sys { align-self: center; background: #fff3c4; color: #54656f; font-size: 12px; padding: 5px 10px; border-radius: 8px; text-align: center; max-width: 90%; }
+  .tools { display: flex; gap: 6px; padding: 6px 10px; background: #f0f2f5; border-top: 1px solid #e0e0e0; }
+  .tools button { flex: 1; border: none; background: #fff; border-radius: 8px; padding: 7px; font-size: 12px; color: #54656f; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="avatar">🦷</div>
+    <div>
+      <div class="name">Clínica Sorriso Carajás</div>
+      <div class="status">online • responde na hora</div>
+    </div>
+    <div class="badge">DEMO</div>
+  </div>
+
+  <div class="chat" id="chat">
+    <div class="day">HOJE</div>
+    <div class="sys">🌙 22:47 – recepção fechada. Quem responde é o assistente automático.</div>
+  </div>
+
+  <div class="chips" id="chips"></div>
+
+  <div class="bar">
+    <input id="txt" placeholder="Digite como se fosse o paciente..." autocomplete="off">
+    <button id="send">➤</button>
+  </div>
+  <div class="tools">
+    <button id="auto">▶ Demonstração automática</button>
+    <button id="lembrete">🔔 Ver lembrete do dia anterior</button>
+    <button id="reset">↺ Recomeçar</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  var chat = document.getElementById("chat");
+  var chipsBox = document.getElementById("chips");
+  var input = document.getElementById("txt");
+  var hora = 47;
+  var estado = "inicio";
+  var agenda = {};
+  var autoRodando = false;
+
+  var SERVICOS = ["Limpeza", "Avaliação", "Clareamento", "Dor / urgência"];
+  var DIAS = ["Amanhã (ter)", "Quarta", "Quinta"];
+  var HORARIOS = ["08:30", "10:00", "14:00", "16:30"];
+
+  function relogio() {
+    hora = hora + 1;
+    if (hora > 59) { hora = 59; }
+    return "22:" + (hora < 10 ? "0" + hora : hora);
+  }
+
+  function rolar() { chat.scrollTop = chat.scrollHeight; }
+
+  function balao(texto, quem) {
+    var d = document.createElement("div");
+    d.className = "msg " + quem;
+    d.textContent = texto;
+    var t = document.createElement("span");
+    t.className = "time";
+    t.textContent = relogio();
+    d.appendChild(t);
+    chat.appendChild(d);
+    rolar();
+  }
+
+  function aviso(texto) {
+    var d = document.createElement("div");
+    d.className = "sys";
+    d.textContent = texto;
+    chat.appendChild(d);
+    rolar();
+  }
+
+  function opcoes(lista) {
+    chipsBox.innerHTML = "";
+    lista.forEach(function (op) {
+      var b = document.createElement("button");
+      b.className = "chip";
+      b.textContent = op;
+      b.onclick = function () { paciente(op); };
+      chipsBox.appendChild(b);
+    });
+  }
+
+  function bot(texto, lista, espera) {
+    opcoes([]);
+    var t = document.createElement("div");
+    t.className = "typing";
+    t.textContent = "digitando...";
+    chat.appendChild(t);
+    rolar();
+    setTimeout(function () {
+      t.remove();
+      balao(texto, "bot");
+      opcoes(lista || []);
+    }, espera || 900);
+  }
+
+  function menu() {
+    estado = "menu";
+    bot("Olá! 😊 Sou o assistente da Clínica Sorriso Carajás.\nComo posso ajudar?", ["📅 Agendar consulta", "💰 Valores e convênios", "📍 Endereço e horário", "👩 Falar com atendente"]);
+  }
+
+  function normal(s) {
+    return s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+  }
+
+  function paciente(texto) {
+    if (!texto) { return; }
+    balao(texto, "me");
+    responder(texto);
+  }
+
+  function responder(texto) {
+    var t = normal(texto);
+
+    if (estado === "servico") {
+      agenda.servico = texto;
+      if (t.indexOf("dor") >= 0 || t.indexOf("urgen") >= 0) {
+        estado = "menu";
+        bot("Entendi, é urgência. 🚨\nJá avisei o dentista de plantão. Ele vai te chamar aqui em até 15 minutos.\n\nEnquanto isso: evite alimentos muito quentes ou gelados.", ["📅 Agendar consulta", "👩 Falar com atendente"]);
+        return;
+      }
+      estado = "dia";
+      bot("Ótimo: " + texto + ". Qual dia fica melhor?", DIAS);
+      return;
+    }
+    if (estado === "dia") {
+      agenda.dia = texto;
+      estado = "hora";
+      bot("Para " + texto + " tenho estes horários livres:", HORARIOS);
+      return;
+    }
+    if (estado === "hora") {
+      agenda.hora = texto;
+      estado = "nome";
+      bot("Perfeito! Qual o seu nome completo?", []);
+      return;
+    }
+    if (estado === "nome") {
+      agenda.nome = texto;
+      estado = "confirma";
+      bot("Confere os dados:\n\n👤 " + agenda.nome + "\n🦷 " + agenda.servico + "\n📅 " + agenda.dia + " às " + agenda.hora + "\n\nPosso confirmar?", ["✅ Confirmar", "✏️ Mudar horário"]);
+      return;
+    }
+    if (estado === "confirma") {
+      if (t.indexOf("mudar") >= 0) {
+        estado = "dia";
+        bot("Sem problema. Qual dia fica melhor?", DIAS);
+        return;
+      }
+      estado = "menu";
+      bot("Consulta confirmada! ✅\n\nVocê vai receber um lembrete aqui um dia antes.\nSe precisar remarcar, é só mandar mensagem.\n\nAté lá, " + agenda.nome.split(" ")[0] + "! 😁", ["📍 Endereço e horário", "💰 Valores e convênios"]);
+      setTimeout(function () { aviso("📋 A recepção encontra este agendamento na agenda amanhã às 8h."); }, 1800);
+      return;
+    }
+
+    if (t.indexOf("agend") >= 0 || t.indexOf("marcar") >= 0 || t.indexOf("consulta") >= 0 || t.indexOf("horario livre") >= 0) {
+      estado = "servico";
+      bot("Vamos agendar! Qual atendimento você precisa?", SERVICOS);
+      return;
+    }
+    if (t.indexOf("valor") >= 0 || t.indexOf("preco") >= 0 || t.indexOf("quanto") >= 0 || t.indexOf("conven") >= 0 || t.indexOf("plano") >= 0) {
+      bot("💰 Avaliação: GRÁTIS\nLimpeza: a partir de R$ 150\nClareamento: a partir de R$ 600\n\nConvênios: Odontoprev, Amil Dental e Uniodonto.\n(Confirmamos a cobertura do seu plano antes da consulta.)", ["📅 Agendar consulta", "👩 Falar com atendente"]);
+      return;
+    }
+    if (t.indexOf("ender") >= 0 || t.indexOf("onde") >= 0 || t.indexOf("horario") >= 0 || t.indexOf("abre") >= 0 || t.indexOf("fecha") >= 0) {
+      bot("📍 Rua Exemplo, 100 – Centro, Parauapebas\n🕗 Seg a sex: 8h às 18h\n🕗 Sábado: 8h às 12h", ["📅 Agendar consulta"]);
+      return;
+    }
+    if (t.indexOf("atendente") >= 0 || t.indexOf("pessoa") >= 0 || t.indexOf("humano") >= 0 || t.indexOf("falar") >= 0) {
+      bot("Claro! Deixei sua mensagem para a recepção. 👩\nEla te responde aqui amanhã a partir das 8h.\n\nSe for urgência, digite URGÊNCIA.", ["📅 Agendar consulta"]);
+      return;
+    }
+    if (t.indexOf("urgen") >= 0 || t.indexOf("dor") >= 0) {
+      estado = "servico";
+      responder("Dor / urgência");
+      return;
+    }
+    if (t.indexOf("oi") === 0 || t.indexOf("ola") >= 0 || t.indexOf("bom") >= 0 || t.indexOf("boa") >= 0) {
+      menu();
+      return;
+    }
+    bot("Não entendi muito bem 🤔\nEscolha uma opção abaixo ou escreva com outras palavras:", ["📅 Agendar consulta", "💰 Valores e convênios", "📍 Endereço e horário", "👩 Falar com atendente"]);
+  }
+
+  function enviar() {
+    var v = input.value.trim();
+    input.value = "";
+    paciente(v);
+  }
+
+  document.getElementById("send").onclick = enviar;
+  input.addEventListener("keydown", function (e) { if (e.key === "Enter") { enviar(); } });
+
+  document.getElementById("reset").onclick = function () { location.reload(); };
+
+  document.getElementById("lembrete").onclick = function () {
+    opcoes([]);
+    var nome = agenda.nome ? agenda.nome.split(" ")[0] : "Maria";
+    var h = agenda.hora || "10:00";
+    aviso("⏩ Simulação: dia anterior à consulta, 18:00");
+    setTimeout(function () {
+      balao("Oi, " + nome + "! 😊 Lembrete: sua consulta é amanhã às " + h + ".\nVocê confirma presença?", "bot");
+      opcoes(["✅ Confirmo", "🔄 Preciso remarcar"]);
+      estado = "lembrete";
+    }, 700);
+  };
+
+  var respostaLembreteOriginal = responder;
+  responder = function (texto) {
+    if (estado === "lembrete") {
+      estado = "menu";
+      if (normal(texto).indexOf("remarcar") >= 0) {
+        estado = "dia";
+        bot("Sem problema! O horário anterior foi liberado para outro paciente. 👍\nQual dia fica melhor?", DIAS);
+      } else {
+        bot("Presença confirmada! Te esperamos. 🦷", []);
+        setTimeout(function () { aviso("📉 Menos faltas = menos cadeira vazia = mais faturamento."); }, 1500);
+      }
+      return;
+    }
+    respostaLembreteOriginal(texto);
+  };
+
+  document.getElementById("auto").onclick = function () {
+    if (autoRodando) { return; }
+    autoRodando = true;
+    var roteiro = ["Boa noite, vcs atendem amanhã?", "📅 Agendar consulta", "Limpeza", "Amanhã (ter)", "10:00", "Maria Souza", "✅ Confirmar"];
+    var i = 0;
+    function passo() {
+      if (i >= roteiro.length) { autoRodando = false; return; }
+      paciente(roteiro[i]);
+      i = i + 1;
+      setTimeout(passo, 2600);
+    }
+    passo();
+  };
+
+  menu();
+})();
+</script>
+</body>
+</html>

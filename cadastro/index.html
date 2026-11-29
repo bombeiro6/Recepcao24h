@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cadastro – Recepção 24h</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: claro e acolhedor, como uma ficha bem feita de recepção.
+IDEA: a ficha de cadastro que a recepcionista nova recebe no primeiro dia.
+PICTURE: o próprio formulário, em uma coluna calma, com um resumo vivo do assistente sendo montado.
+COLOUR and TYPE: verde-petróleo + branco + coral, iguais à página de venda; Manrope nos títulos, Inter no texto.
+LAYOUT: faixa de topo curta, depois blocos de perguntas em uma coluna e o botão de envio no fim.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#f4f8f7,#0c1715);--card:light-dark(#ffffff,#132320);--ink:light-dark(#10201d,#e8f0ee);--soft:light-dark(#4a5d59,#a9bcb8);
+--line:light-dark(#dbe6e3,#24403b);--deep:#0e3b35;--acc:#ff6a45;--field:light-dark(#f7faf9,#0f1d1a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:Manrope,Inter,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+.top{background:var(--deep);color:#fff;padding:clamp(28px,5vw,48px) max(5vw,16px)}
+.top .in{max-width:760px;margin:0 auto}
+.logo{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#0a2c28;color:#fff;font:800 15px Manrope;margin-bottom:14px}
+.logo b{color:var(--acc)}
+.top h1{font-size:clamp(28px,4.5vw,40px);font-weight:800;margin-bottom:10px}
+.top p{color:#c9dcd8;margin:0;max-width:36em}
+.prog{height:6px;background:rgba(255,255,255,.15);border-radius:3px;margin-top:18px;overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+main{max-width:760px;margin:0 auto;padding:24px max(4vw,16px) 60px}
+section{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,28px);margin-bottom:18px}
+h2{font-size:21px;font-weight:800;margin-bottom:4px}
+.hint{color:var(--soft);font-size:14px;margin:0 0 16px}
+label{display:grid;gap:6px;font-weight:500;font-size:15px;margin-bottom:14px}
+label small{font-weight:400;color:var(--soft);font-size:13px}
+input,select,textarea{font:16px Inter,sans-serif;padding:11px 13px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);min-height:46px;width:100%}
+textarea{min-height:90px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid #ffb9a6;outline-offset:1px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.row{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) minmax(0,1fr) 44px;gap:8px;align-items:center;margin-bottom:8px}
+.frow{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;margin-bottom:10px}
+.frow div{display:grid;gap:6px}
+.x{width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--soft);font-size:20px;cursor:pointer}
+.add{border:1.5px dashed var(--line);background:transparent;color:var(--ink);border-radius:10px;min-height:44px;padding:0 16px;font:600 15px Inter;cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.chips label{display:flex;align-items:center;gap:8px;margin:0;border:1px solid var(--line);border-radius:30px;padding:8px 14px;cursor:pointer;font-weight:500}
+.chips input{width:auto;min-height:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border-radius:12px;border:0;background:var(--acc);color:#fff;font:600 17px Inter;cursor:pointer;text-decoration:none}
+.sec{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.err{color:#d23b1f;font-size:14px;min-height:20px;margin:6px 0 10px}
+.saved{font-size:13px;color:var(--soft)}
+.done{display:none;text-align:center}
+.done h2{margin:6px 0 10px}
+.sample{font-size:13px;color:var(--soft);text-align:center;margin-top:10px}
+@media(max-width:600px){.two{grid-template-columns:minmax(0,1fr)}.row{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 44px}.row input:first-child{grid-column:1/-1}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="in">
+    <div class="logo">R<b>24</b></div>
+    <h1>Vamos montar o demo da sua clínica</h1>
+    <p>Responda como se estivesse treinando uma recepcionista nova. Leva uns 10 minutos. Em até 24h você recebe o demo para testar no celular.</p>
+    <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+  </div>
+</header>
+
+<main>
+<form id="f" novalidate>
+
+<section>
+  <h2>Sua clínica</h2>
+  <p class="hint">O básico para o assistente se apresentar.</p>
+  <label>Nome da clínica *<input id="empresa" data-req></label>
+  <div class="two">
+    <label>Seu nome (responsável) *<input id="resp" data-req autocomplete="name"></label>
+    <label>WhatsApp da clínica *<small>O número onde os pacientes falam hoje</small><input id="zap" data-req inputmode="tel" placeholder="94 99999-9999"></label>
+  </div>
+  <div class="two">
+    <label>Tipo de negócio *
+      <select id="tipo" data-req><option value="">Escolha</option><option>Clínica odontológica</option><option>Clínica de estética</option><option>Harmonização facial</option><option>Fisioterapia</option><option>Consultório médico</option><option>Outro</option></select>
+    </label>
+    <label>Cidade<input id="cidade" value="Parauapebas"></label>
+  </div>
+  <label>Endereço completo<small>Com ponto de referência, se tiver</small><input id="ender"></label>
+</section>
+
+<section>
+  <h2>Horário de funcionamento</h2>
+  <p class="hint">Deixe em branco o dia em que não abre.</p>
+  <div class="two">
+    <label>Segunda a sexta *<input id="h_sem" placeholder="08:00 às 18:00"></label>
+    <label>Sábado<input id="h_sab" placeholder="08:00 às 12:00"></label>
+  </div>
+  <div class="two">
+    <label>Domingo e feriados<input id="h_dom" placeholder="Fechado"></label>
+    <label>Pausa para almoço<input id="h_alm" placeholder="12:00 às 14:00"></label>
+  </div>
+</section>
+
+<section>
+  <h2>Procedimentos e preços</h2>
+  <p class="hint">O que o paciente pode agendar. Se o preço varia, escreva "a partir de" ou "sob avaliação".</p>
+  <div id="servicos"></div>
+  <button type="button" class="add" id="addServ">+ Adicionar procedimento</button>
+</section>
+
+<section>
+  <h2>Pagamento e agendamento</h2>
+  <p class="hint">Marque o que se aplica.</p>
+  <div class="chips" id="pag">
+    <label><input type="checkbox" value="Pix">Pix</label>
+    <label><input type="checkbox" value="Dinheiro">Dinheiro</label>
+    <label><input type="checkbox" value="Cartão de débito">Débito</label>
+    <label><input type="checkbox" value="Cartão de crédito">Crédito</label>
+    <label><input type="checkbox" value="Parcelamento">Parcela</label>
+  </div>
+  <label>Convênios ou planos aceitos<small>Só se trabalhar com convênio</small><input id="conv" placeholder="Ex.: Odontoprev, Amil Dental"></label>
+  <div class="two">
+    <label>Antecedência mínima para agendar<input id="antec" placeholder="Ex.: 2 horas"></label>
+    <label>Regra de cancelamento<input id="cancel" placeholder="Ex.: avisar com 24h"></label>
+  </div>
+  <label>Atende encaixe / sem horário marcado?
+    <select id="encaixe"><option value="">Escolha</option><option>Sim</option><option>Não, só agendado</option><option>Os dois</option></select>
+  </label>
+</section>
+
+<section>
+  <h2>Perguntas que seus pacientes mais fazem</h2>
+  <p class="hint">Pense no que a recepção responde todo dia. Quanto mais, melhor o assistente fica.</p>
+  <div id="faqs"></div>
+  <button type="button" class="add" id="addFaq">+ Adicionar pergunta</button>
+</section>
+
+<section>
+  <h2>Quando chamar uma pessoa</h2>
+  <p class="hint">O assistente passa a conversa para a equipe nesses casos.</p>
+  <div class="chips" id="humano">
+    <label><input type="checkbox" value="Reclamação" checked>Reclamação</label>
+    <label><input type="checkbox" value="Urgência / dor" checked>Urgência</label>
+    <label><input type="checkbox" value="Negociação de preço">Negociar preço</label>
+    <label><input type="checkbox" value="Orçamento detalhado">Orçamento</label>
+    <label><input type="checkbox" value="Cliente pede para falar com pessoa" checked>Pediu pessoa</label>
+  </div>
+  <div class="two">
+    <label>Quem recebe esses casos<input id="h_nome" placeholder="Ex.: Ana, recepção"></label>
+    <label>Contato dessa pessoa<input id="h_tel" inputmode="tel" placeholder="94 99999-9999"></label>
+  </div>
+</section>
+
+<section>
+  <h2>Jeito de falar</h2>
+  <label>Como o assistente deve conversar?
+    <select id="tom"><option>Simpático e próximo (usa emoji)</option><option>Educado e direto (pouco emoji)</option><option>Formal (sem emoji)</option></select>
+  </label>
+  <label>O assistente pode ter um nome?<small>Ex.: "Bia, assistente da Clínica". Deixe em branco para não usar.</small><input id="nomebot"></label>
+  <label>Algo que o assistente NUNCA deve dizer ou prometer?<textarea id="nunca" placeholder="Ex.: não dar diagnóstico, não prometer desconto"></textarea></label>
+  <label>Observações<textarea id="obs"></textarea></label>
+</section>
+
+<section>
+  <div class="err" id="err" role="alert"></div>
+  <div class="actions">
+    <button class="btn" type="submit">Enviar pelo WhatsApp</button>
+    <button class="btn sec" type="button" id="copy">Copiar respostas</button>
+  </div>
+  <p class="saved" id="saved">Suas respostas ficam guardadas neste aparelho enquanto você preenche.</p>
+</section>
+
+</form>
+
+<section class="done" id="done">
+  <div class="logo" style="background:var(--deep)">R<b>24</b></div>
+  <h2>Quase lá!</h2>
+  <p class="hint">Toque no botão para enviar as respostas para a Recepção 24h. Em até 24h você recebe o link do demo da sua clínica para testar.</p>
+  <div class="actions" style="justify-content:center">
+    <a class="btn" id="zapLink" href="#">Abrir WhatsApp</a>
+    <button class="btn sec" type="button" id="back">Voltar e editar</button>
+  </div>
+</section>
+<p class="sample">Os exemplos cinza dentro dos campos são só sugestões.</p>
+</main>
+
+<script>
+{
+  const DESTINO = "5594991896760";
+  const KEY = "r24-cadastro";
+  let avisouFaq = false;
+  const $ = id => document.getElementById(id);
+  const servBox = $("servicos"), faqBox = $("faqs");
+
+  function addServ(v){
+    v = v || ["","",""];
+    const r = document.createElement("div");
+    r.className = "row";
+    r.innerHTML = '<input placeholder="Procedimento (ex.: Limpeza)" aria-label="Serviço"><input placeholder="Preço" aria-label="Preço"><input placeholder="Duração" aria-label="Duração"><button type="button" class="x" aria-label="Remover">×</button>';
+    const ins = r.querySelectorAll("input");
+    ins.forEach((el, i) => { el.value = v[i] || ""; });
+    r.querySelector(".x").onclick = () => { r.remove(); salvar(); };
+    servBox.appendChild(r);
+  }
+  function addFaq(v){
+    v = v || ["",""];
+    const r = document.createElement("div");
+    r.className = "frow";
+    r.innerHTML = '<div><input placeholder="Pergunta (ex.: Tem estacionamento?)" aria-label="Pergunta"><input placeholder="Resposta" aria-label="Resposta"></div><button type="button" class="x" aria-label="Remover">×</button>';
+    const ins = r.querySelectorAll("input");
+    ins[0].value = v[0] || ""; ins[1].value = v[1] || "";
+    r.querySelector(".x").onclick = () => { r.remove(); salvar(); };
+    faqBox.appendChild(r);
+  }
+  $("addServ").onclick = () => addServ();
+  $("addFaq").onclick = () => addFaq();
+
+  const campos = ["empresa","resp","zap","tipo","cidade","ender","h_sem","h_sab","h_dom","h_alm","conv","antec","cancel","encaixe","h_nome","h_tel","tom","nomebot","nunca","obs"];
+  const marcados = id => [...$(id).querySelectorAll("input:checked")].map(c => c.value);
+  const servicos = () => [...servBox.children].map(r => [...r.querySelectorAll("input")].map(i => i.value.trim())).filter(s => s[0]);
+  const faqs = () => [...faqBox.children].map(r => [...r.querySelectorAll("input")].map(i => i.value.trim())).filter(f => f[0]);
+
+  function dados(){
+    const d = {};
+    campos.forEach(c => { d[c] = $(c).value.trim(); });
+    d.pag = marcados("pag"); d.humano = marcados("humano"); d.serv = servicos(); d.faq = faqs();
+    return d;
+  }
+  function progresso(){
+    const d = dados();
+    const itens = [d.empresa, d.resp, d.zap, d.tipo, d.ender, d.h_sem, d.serv.length, d.pag.length, d.faq.length, d.h_nome];
+    $("bar").style.width = Math.round(itens.filter(Boolean).length / itens.length * 100) + "%";
+  }
+  function salvar(){
+    progresso();
+    try { localStorage.setItem(KEY, JSON.stringify(dados())); } catch (e) {}
+  }
+  function carregar(){
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem(KEY) || "null"); } catch (e) {}
+    if (d) {
+      campos.forEach(c => { if (d[c] != null && $(c)) $(c).value = d[c]; });
+      ["pag","humano"].forEach(g => $(g).querySelectorAll("input").forEach(c => { c.checked = (d[g] || []).includes(c.value); }));
+      (d.serv && d.serv.length ? d.serv : [null, null]).forEach(addServ);
+      (d.faq && d.faq.length ? d.faq : [null, null]).forEach(addFaq);
+    } else {
+      addServ(); addServ(); addFaq(); addFaq();
+    }
+    progresso();
+  }
+
+  function texto(){
+    const d = dados();
+    const L = [];
+    L.push("📋 CADASTRO DEMO – RECEPÇÃO 24H", "");
+    L.push("🏢 " + d.empresa + " (" + d.tipo + ")");
+    L.push("👤 Responsável: " + d.resp);
+    L.push("📱 WhatsApp: " + d.zap);
+    if (d.ender || d.cidade) L.push("📍 " + [d.ender, d.cidade].filter(Boolean).join(" – "));
+    L.push("", "🕗 HORÁRIOS");
+    L.push("Seg–sex: " + (d.h_sem || "—"), "Sábado: " + (d.h_sab || "—"), "Domingo: " + (d.h_dom || "—"), "Almoço: " + (d.h_alm || "—"));
+    L.push("", "💼 PROCEDIMENTOS");
+    if (d.serv.length) d.serv.forEach(s => L.push("• " + s[0] + (s[1] ? " – " + s[1] : "") + (s[2] ? " (" + s[2] + ")" : ""))); else L.push("—");
+    L.push("", "💳 PAGAMENTO: " + (d.pag.join(", ") || "—"));
+    if (d.conv) L.push("Convênios: " + d.conv);
+    L.push("Antecedência: " + (d.antec || "—"), "Cancelamento: " + (d.cancel || "—"), "Sem horário marcado: " + (d.encaixe || "—"));
+    L.push("", "❓ PERGUNTAS FREQUENTES");
+    if (d.faq.length) d.faq.forEach(f => L.push("• " + f[0] + " → " + (f[1] || "(sem resposta)"))); else L.push("—");
+    L.push("", "🙋 PASSAR PARA PESSOA: " + (d.humano.join(", ") || "—"));
+    L.push("Quem recebe: " + [d.h_nome, d.h_tel].filter(Boolean).join(" – "));
+    L.push("", "🗣️ TOM: " + d.tom);
+    if (d.nomebot) L.push("Nome do assistente: " + d.nomebot);
+    if (d.nunca) L.push("Nunca dizer: " + d.nunca);
+    if (d.obs) L.push("Obs.: " + d.obs);
+    return L.join("\n");
+  }
+
+  function valido(){
+    const falta = [...document.querySelectorAll("[data-req]")].filter(el => !el.value.trim());
+    if (falta.length) { $("err").textContent = "Preencha os campos com * no bloco \"Sua clínica\"."; falta[0].focus(); return false; }
+    if (!servicos().length) { $("err").textContent = "Adicione pelo menos um procedimento."; return false; }
+    if (!$("h_sem").value.trim()) { $("err").textContent = "Informe o horário de segunda a sexta. Sem ele o assistente não consegue agendar."; $("h_sem").focus(); return false; }
+    if (!faqs().length && !avisouFaq) { avisouFaq = true; $("err").textContent = "Quer adicionar pelo menos 3 perguntas frequentes? Elas deixam o assistente mais esperto. Se preferir, toque em enviar de novo."; $("addFaq").scrollIntoView({block:"center"}); return false; }
+    $("err").textContent = "";
+    return true;
+  }
+
+  $("f").addEventListener("input", () => { $("err").textContent = ""; salvar(); });
+  $("f").addEventListener("change", salvar);
+  $("f").addEventListener("submit", e => {
+    e.preventDefault();
+    if (!valido()) return;
+    $("zapLink").href = "https://wa.me/" + DESTINO + "?text=" + encodeURIComponent(texto());
+    $("f").style.display = "none";
+    $("done").style.display = "block";
+    window.scrollTo(0, 0);
+  });
+  $("back").onclick = () => { $("done").style.display = "none"; $("f").style.display = "block"; };
+  $("copy").onclick = async () => {
+    if (!valido()) return;
+    try { await navigator.clipboard.writeText(texto()); $("saved").textContent = "Respostas copiadas. Cole na conversa com a Recepção 24h."; }
+    catch (e) { $("saved").textContent = "Não foi possível copiar aqui. Use o botão Enviar pelo WhatsApp."; }
+  };
+
+  carregar();
+}
+</script>
+</body>
+</html>
